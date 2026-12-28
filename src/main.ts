@@ -1,4 +1,3 @@
-import { mapCopy } from './map-copy'
 import { syncPage } from './page-sync'
 import { detailRows, type Details } from './event-details'
 import { eventPath, aliases } from './event-url'
@@ -582,7 +581,6 @@ function describe(item: Battle | Border) {
     ${event && (item.kind === 'war' || item.kind === 'campaign') ? '<p>' + t.warNote + '</p>' : ''}
     ${event && item.uncertain && item.end ? '<p>' + t.estimateNote + '</p>' : ''}
     <div class="links">
-    ${event ? `<a href="#faq">${mapCopy[lang][1]} ↓</a>` : ''}
     ${!event && item.reference ? link(item.reference, t.source) : ''}
     ${northeast ? link('https://history.state.gov/historicaldocuments/frus1946v09/d497', 'FRUS 1946') + link('https://history.state.gov/historicaldocuments/frus1947v07/d521', 'FRUS 1947') : ''}
     ${korea ? link('https://history.state.gov/historicaldocuments/frus1948v06/d776', 'FRUS 1948') : ''}
