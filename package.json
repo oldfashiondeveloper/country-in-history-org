@@ -9,18 +9,18 @@
     "build": "tsc --noEmit && vite build && node scripts/verify-build.mjs",
     "preview": "vite preview",
     "test:browser": "node scripts/browser.mjs",
-    "deploy": "npm run build && node --env-file=.env node_modules/cf/bin/cf deploy ./dist",
+    "deploy": "npm run build && node --env-file=.env node_modules/wrangler/bin/wrangler.js deploy --config wrangler.jsonc",
     "test:i18n": "node --test scripts/i18n.test.mjs"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/oldfashiondeveloper/countries-in-history.git"
+    "url": "git+https://github.com/oldfashiondeveloper/country-in-history-org.git"
   },
   "license": "SEE LICENSE IN LICENSE",
   "bugs": {
-    "url": "https://github.com/oldfashiondeveloper/countries-in-history/issues"
+    "url": "https://github.com/oldfashiondeveloper/country-in-history-org/issues"
   },
-  "homepage": "https://github.com/oldfashiondeveloper/countries-in-history#readme",
+  "homepage": "https://github.com/oldfashiondeveloper/country-in-history-org#readme",
   "type": "module",
   "dependencies": {
     "@fontsource-variable/source-sans-3": "^5.3.2",
@@ -39,6 +39,7 @@
     "prettier": "^3.10.3",
     "sharp": "^0.35.6",
     "typescript": "^7.1.2",
-    "vite": "^8.4.5"
+    "vite": "^8.4.5",
+    "wrangler": "^4.172.1"
   }
 }

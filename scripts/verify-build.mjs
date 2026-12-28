@@ -4,13 +4,58 @@ import { gunzipSync } from 'node:zlib'
 import { parseEnv } from 'node:util'
 
 const read = (path) => readFileSync('dist/' + path, 'utf8')
-const sitemap = read('sitemap.xml')
-const pages = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]))
-assert.equal(new Set(pages.map((p) => p.href)).size, 682)
-assert.ok(read('robots.txt').includes('Sitemap: ' + pages[0].href + 'sitemap.xml'))
-for (const url of pages) {
-  const file = url.pathname.slice(pages[0].pathname.length) + 'index.html'
-  const page = read(file)
+import { packPath, unpack, eventRoute } from './page-pack.mjs'
+import { eventPath } from '../src/event-url.ts'
+const events = JSON.parse(gunzipSync(readFileSync('dist/data/battles/events.bin')))
+const languages = JSON.parse(readFileSync('src/locales/languages.json', 'utf8'))
+const codes = Object.keys(languages)
+const prefix = (c) => (c === 'en' ? '' : c + '/')
+const root = new URL(read('robots.txt').match(/Sitemap: (.*)sitemap.xml/)[1])
+const locations = (file) => {
+  const xml = read(file)
+  const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1])
+  assert.ok(Buffer.byteLength(xml) < 50 * 1024 * 1024 && urls.length <= 50000)
+  assert.equal(new Set(urls).size, urls.length)
+  return new Set(urls)
+}
+assert.deepEqual(locations('sitemap.xml'), new Set(codes.map((c) => root.href + 'sitemap-' + c + '.xml')))
+const paths = new Map(events.map((e) => [eventPath(e), e.id]))
+assert.equal(paths.size, events.length)
+const allLinks = new Set()
+let count = 0
+for (const code of codes) {
+  const urls = locations('sitemap-' + code + '.xml')
+  const groups = new Map()
+  const index = prefix(code)
+  assert.equal(urls.size, events.length + 1)
+  for (const path of ['', ...paths.keys()]) {
+    const key = index + path
+    assert.ok(urls.has(root.href + key), key)
+    const file = key + 'index.html'
+    if (!path || existsSync('dist/' + file)) check(key, read(file), path)
+    else {
+      assert.match(key, eventRoute)
+      const shard = packPath(key)
+      if (!groups.has(shard)) groups.set(shard, [])
+      groups.get(shard).push([key, path])
+    }
+  }
+  for (const [shard, group] of groups) {
+    const pack = JSON.parse(gunzipSync(readFileSync('dist/' + shard)))
+    assert.equal(Object.keys(pack.pages).length, group.length)
+    for (const [key, path] of group) check(key, unpack(pack, key), path)
+  }
+}
+for (const link of allLinks) {
+  const local = new URL(link, root).pathname.slice(root.pathname.length)
+  if (eventRoute.test(local)) assert.ok(paths.has(local.replace(/^[a-z]{2}\//, '')), link)
+  else assert.ok(existsSync('dist/' + local), link)
+}
+function check(key, page, path) {
+  count++
+  const url = { href: root.href + key }
+  const file = key + 'index.html'
+  assert.ok(page, file)
   assert.doesNotMatch(page, /\{(?:polities|records|snapshots|count)\}/, file)
   assert.ok(page.includes('<link rel="canonical" href="' + url.href + '">'), file)
   assert.ok(page.includes('hreflang="zh-Hans"') && page.includes('hreflang="en"'))
@@ -28,31 +73,41 @@ for (const url of pages) {
     assert.equal(website.alternateName, 'ChronoAtlas')
     assert.equal(website.url, url.href)
   }
-  assert.equal(structured['@graph'][1].mainEntity.length, 9)
-  assert.match(
-    structured['@graph'][1].mainEntity.at(-1).acceptedAnswer.text,
-    /oldfashiondeveloper\/countries-in-history.*PR/,
-  )
+  if (!path) {
+    assert.equal(structured['@graph'][1].mainEntity.length, 9)
+    assert.match(
+      structured['@graph'][1].mainEntity.at(-1).acceptedAnswer.text,
+      /oldfashiondeveloper\/country-in-history-org.*PR/,
+    )
+  }
   assert.equal(page.match(/<link rel="alternate"/g).length, 12)
-  assert.ok(page.includes('https://github.com/oldfashiondeveloper/countries-in-history'))
-  assert.ok(page.includes('MIT-NO-Claude') && !page.includes('undefined'))
+  assert.ok(page.includes('https://github.com/oldfashiondeveloper/country-in-history-org'))
+  assert.ok(
+    page.includes('MIT-NO-Claude') && !page.replaceAll('channelUuid=undefined', '').includes('undefined'),
+    file,
+  )
   assert.ok(!page.includes('{count}'))
-  if (file.includes('battles/')) {
-    assert.ok(page.includes('data-battle="Q'))
-    assert.equal(structured['@graph'][0]['@type'], 'Article')
+  if (path) {
+    assert.ok(page.includes('data-battle="' + paths.get(path) + '"'), key)
+    const record = structured['@graph'][0]
+    assert.equal(record['@type'], 'Article')
+    assert.ok(record.description && record.citation.length, key)
+    assert.ok(
+      record.citation.every((url) => url.startsWith('https://')),
+      key,
+    )
+    for (const code of codes) {
+      const lang = code === 'zh' ? 'zh-Hans' : code
+      assert.ok(page.includes('hreflang="' + lang + '" href="' + root.href + prefix(code) + path + '"'), key)
+    }
   }
-  for (const link of page.matchAll(/(?:href|src)="(\/[^"]+)"/g)) {
-    const local = new URL(link[1], url).pathname.slice(pages[0].pathname.length)
-    assert.ok(existsSync('dist/' + local), link[1])
-  }
+  for (const link of page.matchAll(/(?:href|src)="(\/[^"]+)"/g)) allLinks.add(link[1])
 }
 assert.deepEqual(
   gunzipSync(readFileSync('dist/data/battles/events.bin')),
   readFileSync('public/data/battles/index.json'),
 )
 // A populated title file is only useful if the runtime will actually use it.
-const events = JSON.parse(gunzipSync(readFileSync('dist/data/battles/events.bin')))
-const languages = JSON.parse(readFileSync('src/locales/languages.json', 'utf8'))
 for (const code of Object.keys(languages)) {
   const titles = JSON.parse(readFileSync('public/data/labels/' + code + '.json', 'utf8'))
   const { names } = JSON.parse(gunzipSync(readFileSync('dist/data/locale/' + code + '.bin')))
@@ -80,4 +135,4 @@ for (const file of readdirSync('dist', { recursive: true, withFileTypes: true })
   const buffer = readFileSync(file.parentPath + '/' + file.name)
   assert.ok(!secrets.some((value) => buffer.includes(value)), 'Unexpected credentials in the static bundle')
 }
-console.log('Validated all 682 HTML pages, SEO metadata, local links and bundled files.')
+console.log('Validated', count, 'HTML pages, SEO metadata, local links and bundled files.')

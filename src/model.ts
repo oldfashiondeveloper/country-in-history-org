@@ -1,4 +1,4 @@
-import palette from './colors.json'
+import palette from './colors.json' with { type: 'json' }
 import type { Border, BorderEntry } from '../scripts/borders-loader'
 
 export type { Border, BorderEntry }

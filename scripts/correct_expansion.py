@@ -27,7 +27,7 @@ class Atlas:
         if region:
             assert region in ('core','culture','warlord') and notes
             profile.update(region=region, reference=(
-                'https://github.com/oldfashiondeveloper/countries-in-history/blob/main/docs/' + notes + '.md'))
+                'https://github.com/oldfashiondeveloper/country-in-history-org/blob/main/docs/' + notes + '.md'))
         self.rows.append((None, profile, polygons(geom)))
 
     def edit(self, name, start, end, fn):

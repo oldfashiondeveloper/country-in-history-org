@@ -1,3 +1,6 @@
+import { syncPage } from './page-sync'
+import { detailRows, type Details } from './event-details'
+import { eventPath, aliases } from './event-url'
 import '@fontsource/cinzel/latin-500.css'
 import '@fontsource/cormorant-garamond/latin-500.css'
 import '@fontsource-variable/source-sans-3/index.css'
@@ -66,6 +69,7 @@ let index: BorderEntry[] = [],
   borders: Border[] = [],
   battles: Battle[] = [],
   events: Battle[] = []
+let details: Record<string, Details> = {}
 let highlights: Record<string, { summary: string; url: string }> = {}
 let claims: Claim[] = []
 const visibleClaims = () => claims.filter((c) => active(c, year))
@@ -108,15 +112,13 @@ function syncUrl() {
   clearTimeout(urlTimer)
   urlTimer = 0
   const url = new URL(location.href)
-  if (
-    location.pathname.includes('/battles/') &&
-    atlas.dataset.battle &&
-    selected?.id === atlas.dataset.battle &&
-    !params.has('year') &&
-    'year' in selected &&
-    selected.year === year
-  )
+  if (selected && 'year' in selected && selected.year === year && !astronomical) {
+    url.pathname = root + prefix(lang) + eventPath(selected)
+    for (const key of ['year', 'calendar', 'battle', 'event', 'polity']) url.searchParams.delete(key)
+    if (url.href !== location.href) history.replaceState(null, '', url)
+    void syncPage(url.pathname, selected.id)
     return
+  }
   url.pathname = root + prefix(lang)
   url.searchParams.set('year', String(displayYear(year)))
   if (astronomical) url.searchParams.set('calendar', 'astro')
@@ -134,6 +136,7 @@ function syncUrl() {
       String(selected.id),
     )
   history.replaceState(null, '', url)
+  void syncPage(url.pathname)
 }
 function updateSummary() {
   $('era').textContent = era(year)
@@ -330,6 +333,9 @@ function matches(e: Battle | BorderEntry, q: string) {
       'year' in e
         ? [
             eventName(e),
+            aliases(e, lang),
+            details[e.id]?.sites,
+            details[e.id]?.participants,
             topic(e),
             warName(e),
             e.war,
@@ -546,7 +552,13 @@ function describe(item: Battle | Border) {
         : '')
   panel.innerHTML = `<div class="panel-top">${i(event ? eventIcon(item) : 'Flag', 16)} ${event ? t[item.kind || 'battle'] : isDispute(item) ? t.disputed : isClaim(item) ? t.claim : item.region ? t[item.region] : t.flag} ${btn('dismiss-panel', 'X', t.close)}</div>
     <h2>${esc(nameOf(item))}</h2>${event && warName(item) ? '<div class="war">' + esc(warName(item)) + '</div>' : ''}
-    <dl>${content}</dl>
+    <dl>${content}${
+      event
+        ? detailRows(details[item.id], t)
+            .map(([key, value]) => detail(key, value))
+            .join('')
+        : ''
+    }${event && aliases(item, lang) ? detail(t.alias, aliases(item, lang)) : ''}</dl>
     <div class="related" id="related">${regional.length ? `<button id="regional" type="button">${t.battles} · ${yearText(year)} (${regional.length}) ${i('ChevronRight', 15)}</button>` : ''}</div>
     ${linked.size ? `<div class="related"><button id="changes" type="button">${t.changes} (${linked.size}) ${i('ChevronRight', 15)}</button></div>` : ''}
     ${northeast ? '<p>' + t.northeast + '</p>' : ''}
@@ -644,10 +656,7 @@ function openMenu(key: 'language' | 'layers') {
   if (open) return
   $(key).setAttribute('aria-expanded', 'true')
   menu.hidden = false
-  const query = esc(
-    location.search ||
-      (atlas.dataset.battle && selected?.id === atlas.dataset.battle ? '?battle=' + selected.id : ''),
-  )
+  const query = esc(location.pathname.slice((root + prefix(lang)).length) + location.search)
   menu.dataset.kind = key
   menu.innerHTML =
     key === 'layers'
@@ -754,6 +763,7 @@ async function init() {
   index = result[0]
   setNames(result[1].names)
   battles = (result[2] as Battle[]).sort(byRank)
+  details = result[1].details
   highlights = result[1].highlights
   claims = result[3]
   globe = result[4]

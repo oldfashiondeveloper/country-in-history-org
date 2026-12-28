@@ -9,7 +9,7 @@ JAPAN = 'Empire of Japan'
 SHENG = 'Xinjiang (Sheng Shicai)'
 COALITION = 'Anti-Kuomintang Coalition'
 MANCHU = 'Manchukuo'
-NOTES = 'https://github.com/oldfashiondeveloper/countries-in-history/blob/main/docs/warlords.md'
+NOTES = 'https://github.com/oldfashiondeveloper/country-in-history-org/blob/main/docs/warlords.md'
 
 
 def outline(*coords):

@@ -85,3 +85,29 @@ test('Every regional label and dispute party has a translation', () => {
     assert.ok(locale.dict.birthTitle.includes('{name}'))
   }
 })
+
+test('Event detail fields match catalog dates and resolve to readable names', () => {
+  const facts = json('scripts/event-facts.json')
+  const labels = json('scripts/entity-labels.json')
+  const byId = new Map(events.map((e) => [e.id, e]))
+  for (const [id, record] of Object.entries(facts)) {
+    const event = byId.get(id)
+    assert.ok(event, id)
+    for (const field of ['date', 'start', 'end']) {
+      const day = record[field]
+      if (!day) continue
+      assert.equal(new Date(day).toISOString().slice(0, 10), day, id)
+      assert.equal(Number(day.slice(0, 4)), field === 'end' ? (event.end ?? event.year) : event.year, id)
+    }
+    if (record.start && record.end) assert.ok(record.start <= record.end, id)
+    for (const key of [...(record.sites || []), ...(record.participants || [])]) {
+      assert.ok(labels[key]?.en?.trim(), id + ' ' + key)
+    }
+  }
+  assert.ok(facts.Q277337.participants.includes('Q148'))
+  assert.equal(facts.Q302519.date, '1896-03-01')
+  for (const code of languages) {
+    const template = json('src/locales/' + code + '.json').mapContext
+    for (const variable of ['{name}', '{year}', '{place}']) assert.ok(template.includes(variable), code)
+  }
+})

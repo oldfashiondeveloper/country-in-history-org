@@ -176,7 +176,15 @@
     "administrator": "Verwaltung",
     "disputeNote": "Schraffuren zeigen sich überschneidende Ansprüche. Karte und Reihenfolge der Parteien treffen keine Aussage zur Souveränität. Die Verwaltung kann örtlich variieren.",
     "birth": "Berühmte Persönlichkeiten",
-    "birthTitle": "Geburt von {name}"
+    "birthTitle": "Geburt von {name}",
+    "mapLabel": "Bezeichnung am Ort auf der historischen Karte",
+    "alias": "Auch bekannt als",
+    "nearby": "Ereignisse in der Nähe",
+    "eventDate": "Datum",
+    "eventStart": "Beginn",
+    "eventEnd": "Ende",
+    "sites": "Verzeichnete Orte",
+    "participants": "Beteiligte (Auswahl)"
   },
   "info": {
     "title": "Ländergeschichte auf der interaktiven Weltkarte | ChronoAtlas",
@@ -290,6 +298,9 @@
     "Q130861": "Im Juli 1943 griffen deutsche Truppen den Kursker Frontbogen von Norden und Süden an. Die sowjetische Verteidigung hielt stand und Gegenangriffe führten zur Rückeroberung von Orjol und Charkiw.",
     "Q171416": "Am 21. Oktober 1805 besiegte Nelsons britische Flotte vor Südwestspanien die vereinte französisch-spanische Flotte. Nelson erlag einer im Kampf erlittenen Verwundung.",
     "Q134114": "Am 2. Dezember 1805 besiegte Napoleon russische und österreichische Truppen im heutigen Tschechien. Seine Soldaten eroberten die Pratzener Höhen und spalteten die gegnerische Front, worauf Österreich bald Frieden schloss.",
-    "Q42937": "Griechische Epen erzählen von der zehnjährigen Belagerung Trojas. Die Karte verwendet die überlieferten Daten 1194–1184 v. Chr. Funde in Hisarlık zeigen mehrere Siedlungs- und Zerstörungsschichten. Sie belegen weder den Ablauf noch die genaue Zeit der Belagerung."
-  }
+    "Q42937": "Griechische Epen erzählen von der zehnjährigen Belagerung Trojas. Die Karte verwendet die überlieferten Daten 1194–1184 v. Chr. Funde in Hisarlık zeigen mehrere Siedlungs- und Zerstörungsschichten. Sie belegen weder den Ablauf noch die genaue Zeit der Belagerung.",
+    "Q233414": "Am 5. November 1556 besiegten Akbars Mogultruppen Hemu bei Panipat. Hemu hatte zuvor Delhi eingenommen. Als ihn ein Pfeil ins Auge traf, flohen seine Truppen.",
+    "Q1259218": "Am 14. Januar 1761 besiegten Ahmad Schah Durrani und seine Verbündeten die Marathen bei Panipat. Zuvor hatten sie deren Nachschubwege nördlich von Delhi abgeschnitten."
+  },
+  "mapContext": "Auf der Karte für {year} liegt die Markierung für „{name}“ im Gebiet mit der Bezeichnung „{place}“."
 }

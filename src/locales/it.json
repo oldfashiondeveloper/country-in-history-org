@@ -176,7 +176,15 @@
     "administrator": "Amministrazione",
     "disputeNote": "Il tratteggio indica rivendicazioni sovrapposte. La mappa e l’ordine delle parti non esprimono giudizi sulla sovranità. L’amministrazione può variare nella zona.",
     "birth": "Nascite illustri",
-    "birthTitle": "Nascita di {name}"
+    "birthTitle": "Nascita di {name}",
+    "mapLabel": "Nome sulla carta dell’epoca",
+    "alias": "Altro nome",
+    "nearby": "Eventi nelle vicinanze",
+    "eventDate": "Data",
+    "eventStart": "Inizio",
+    "eventEnd": "Fine",
+    "sites": "Luoghi documentati",
+    "participants": "Partecipanti (elenco parziale)"
   },
   "info": {
     "title": "Storia dei paesi su una mappa interattiva | ChronoAtlas",
@@ -290,6 +298,9 @@
     "Q130861": "Nel luglio 1943 le truppe tedesche attaccarono il saliente di Kursk da nord e da sud. Le difese sovietiche arrestarono l’offensiva e i contrattacchi portarono alla riconquista di Orël e Charkiv.",
     "Q171416": "Il 21 ottobre 1805 la flotta britannica di Nelson sconfisse quella franco-spagnola al largo della Spagna sudoccidentale. Nelson morì per una ferita riportata in combattimento.",
     "Q134114": "Il 2 dicembre 1805 Napoleone sconfisse le forze russe e austriache nell’attuale Cechia conquistando le alture di Pratzen e spezzando lo schieramento alleato. Poco dopo l’Austria concluse la pace con la Francia.",
-    "Q42937": "L’epica greca narra di un assedio di Troia durato dieci anni. La carta usa le date tradizionali del 1194–1184 a.C. Gli scavi a Hisarlık mostrano più strati di insediamento e distruzione, senza confermare la cronologia o gli eventi narrati."
-  }
+    "Q42937": "L’epica greca narra di un assedio di Troia durato dieci anni. La carta usa le date tradizionali del 1194–1184 a.C. Gli scavi a Hisarlık mostrano più strati di insediamento e distruzione, senza confermare la cronologia o gli eventi narrati.",
+    "Q233414": "Il 5 novembre 1556 le truppe moghul di Akbar sconfissero Hemu a Panipat. Hemu aveva conquistato Delhi. Quando una freccia lo ferì a un occhio, il suo esercito si disperse.",
+    "Q1259218": "Il 14 gennaio 1761 Ahmad Shah Durrani e i suoi alleati sconfissero i maratti a Panipat dopo aver tagliato le loro linee di rifornimento a nord di Delhi."
+  },
+  "mapContext": "Sulla carta del {year}, il punto che indica «{name}» si trova nell’area denominata «{place}»."
 }

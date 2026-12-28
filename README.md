@@ -9,7 +9,7 @@
 - Search with the slash key or search icon. Select a polity or battle to see the corresponding location, dates and source links. The counts beside the year open browsable lists. Choose the event link in a polity panel to see the records whose representative points lie within its mapped extent that year. When a site changes hands, use the dates in its panel to compare the maps. The annual data cannot establish causation.
 - A gold book identifies epic tradition, including the [Trojan War](https://countryhistory.org/battles/trojan-war/). A blue flag represents a handover, treaty or political union. The dashed claims layer distinguishes selected colonial claims from other mapped jurisdictions. Toggle it in Layers.
 - A teal star marks historical milestones such as the [birth of Muhammad](https://countryhistory.org/?event=He0cc4f6effdc). A violet portrait marks a birthplace such as [Albert Einstein's](https://countryhistory.org/?event=H66c0071fbc61). Switch these layers independently. Hatched areas such as [Western Sahara](https://countryhistory.org/?year=2024&polity=-67) list parties to a dispute.
-- Each of the 61 featured events has a static page per language. Examples include [Waterloo](https://countryhistory.org/battles/battle-of-waterloo/) and [Red Cliffs](https://countryhistory.org/battles/battle-of-red-cliffs/). Other records can be linked using a query such as `?battle=Q38789` or `?year=-480`.
+- Each of the 22,167 records has a prerendered page per language. Examples include [Waterloo](https://countryhistory.org/battles/battle-of-waterloo/) and [Red Cliffs](https://countryhistory.org/battles/battle-of-red-cliffs/). The atlas also accepts older links such as `?battle=Q38789` or `?year=-480`.
 
 ## Develop
 
@@ -40,9 +40,11 @@ The browser suite uses Playwright with installed Chrome and an isolated browser 
 
 ## Build and deploy
 
-The static output in `dist/` includes 11 locale roots, 671 event pages, JSON-LD, localized canonical and alternate links, `robots.txt` and `sitemap.xml`. Set `SITE_URL` to change the canonical origin for a separate build. The default is `https://countryhistory.org/`. Keep binary packs as stored. Their internal gzip coding is decoded by the browser application.
+The build prerenders all 243,837 event pages and 11 localized homepages. The root sitemap indexes one sitemap per language. Each HTML page includes reciprocal hreflang links, a canonical URL and JSON-LD. Existing slugs are pinned in [legacy-slugs.json](src/legacy-slugs.json). New slugs include the catalog ID. Set `SITE_URL` to change the canonical origin (default `https://countryhistory.org/`).
 
-[Cloudflare configuration](cloudflare.config.ts) targets the assets-only Worker `countryhistory` and its custom domain `countryhistory.org`. For an authorized deployment, store `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` in the ignored local `.env`. Run `npm run deploy`. This builds and validates the site, then deploys only `dist/`. Credentials are used by the local CLI and excluded from the frontend. Verify the target account and domain before deploying to a different environment.
+Homepages and featured pages are individual HTML files. To stay within the Cloudflare asset count limit, other pages are grouped into gzip files in `dist/prerender`. [The Worker](worker.mjs) returns the prebuilt HTML for the requested path using the assets binding. Use `npm run preview` or `npx wrangler dev --local --config wrangler.jsonc` after building. Serving the directory with an ordinary static file server will omit the packed pages.
+
+[Wrangler](wrangler.jsonc) targets `countryhistory` on `countryhistory.org`. For an authorized deployment, store `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` in the ignored local `.env`. Run `npm run deploy` to build, verify and deploy the Worker with the assets. Verify the target account and domain before deploying to a different environment.
 
 ## Coverage and sources
 
@@ -57,11 +59,11 @@ The static output in `dist/` includes 11 locale roots, 671 event pages, JSON-LD,
 
 ## License
 
-[GitHub repository](https://github.com/oldfashiondeveloper/countries-in-history) · [MIT-NO-Claude (MITNC-1.0)](LICENSE)
+[GitHub repository](https://github.com/oldfashiondeveloper/country-in-history-org) · [MIT-NO-Claude (MITNC-1.0)](LICENSE)
 
 The original project code is source-available under the [MIT + NO CLAUDE license](https://github.com/the-shop/mitnc). Its exclusion of Anthropic and other defined parties differs from standard MIT terms. Existing third-party data, media, fonts and libraries retain their respective licenses. See the sources above and [third-party notices](public/third-party-licenses.txt).
 
 
 ## Correct a record
 
-We welcome [pull requests](https://github.com/oldfashiondeveloper/countries-in-history/pulls) for data and code corrections. Include the year, coordinates, source and a link to the affected view. Change the source collection or generator, rebuild the associated static files and add a regression test when possible.
+We welcome [pull requests](https://github.com/oldfashiondeveloper/country-in-history-org/pulls) for data and code corrections. Include the year, coordinates, source and a link to the affected view. Change the source collection or generator, rebuild the associated static files and add a regression test when possible.

@@ -176,7 +176,15 @@
     "administrator": "Administração",
     "disputeNote": "As hachuras mostram reivindicações sobrepostas. O mapa e a ordem das partes não expressam juízo de soberania. A administração pode variar dentro da área.",
     "birth": "Nascimentos de destaque",
-    "birthTitle": "Nascimento de {name}"
+    "birthTitle": "Nascimento de {name}",
+    "mapLabel": "Nome no mapa da época",
+    "alias": "Outro nome",
+    "nearby": "Eventos próximos",
+    "eventDate": "Data",
+    "eventStart": "Início",
+    "eventEnd": "Fim",
+    "sites": "Locais registrados",
+    "participants": "Participantes (lista parcial)"
   },
   "info": {
     "title": "História dos países no mapa interativo | ChronoAtlas",
@@ -290,6 +298,9 @@
     "Q130861": "Em julho de 1943, os alemães atacaram o saliente de Kursk pelo norte e pelo sul. Os soviéticos contiveram a ofensiva e retomaram Oriol e Kharkiv em contra-ataques.",
     "Q171416": "Em 21 de outubro de 1805, a frota britânica de Nelson derrotou a frota franco-espanhola ao largo do sudoeste da Espanha. Nelson morreu em consequência de um ferimento sofrido em combate.",
     "Q134114": "Em 2 de dezembro de 1805, Napoleão derrotou russos e austríacos na atual Tchéquia ao tomar as colinas de Pratzen e dividir a linha aliada. A Áustria logo fez as pazes com a França.",
-    "Q42937": "A tradição épica grega conta que o cerco de Troia durou dez anos. O mapa usa as datas tradicionais de 1194 a 1184 a.C. As escavações em Hisarlık revelam várias camadas de ocupação e destruição, sem confirmar as datas ou os acontecimentos da narrativa."
-  }
+    "Q42937": "A tradição épica grega conta que o cerco de Troia durou dez anos. O mapa usa as datas tradicionais de 1194 a 1184 a.C. As escavações em Hisarlık revelam várias camadas de ocupação e destruição, sem confirmar as datas ou os acontecimentos da narrativa.",
+    "Q233414": "Em 5 de novembro de 1556, as tropas mogóis de Akbar derrotaram Hemu em Panipat. Hemu havia tomado Délhi. Quando uma flecha o atingiu no olho, seu exército se dispersou.",
+    "Q1259218": "Em 14 de janeiro de 1761, Ahmad Shah Durrani e seus aliados derrotaram os maratas em Panipat após cortarem suas linhas de abastecimento ao norte de Délhi."
+  },
+  "mapContext": "No mapa de {year}, o marcador de «{name}» fica na área identificada como «{place}»."
 }

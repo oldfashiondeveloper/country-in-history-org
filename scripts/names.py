@@ -31,7 +31,7 @@ def fetch(qids):
     query = urlencode(dict(action='wbgetentities', format='json', ids='|'.join(qids),
                            props='labels', languages='|'.join(LANGUAGES + ['en']), maxlag=10))
     req = Request(API + query, headers={
-        'User-Agent': 'ChronoAtlasMap/1.0 (https://github.com/oldfashiondeveloper/countries-in-history)'})
+        'User-Agent': 'ChronoAtlasMap/1.0 (https://github.com/oldfashiondeveloper/country-in-history-org)'})
     for attempt in range(5):
         try:
             with urlopen(req, timeout=30) as f:
