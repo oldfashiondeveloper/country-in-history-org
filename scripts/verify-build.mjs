@@ -24,10 +24,16 @@ const env = {
 }
 const read = (path) => readFileSync(output + '/' + path, 'utf8')
 import { packPath, unpack, eventRoute } from './page-pack.mjs'
+import { guides } from './battle-guides.ts'
+import { mapCopy } from '../src/map-copy.ts'
 import { eventPath } from '../src/event-url.ts'
 const events = JSON.parse(gunzipSync(readFileSync(output + '/data/battles/events.bin')))
 const languages = JSON.parse(readFileSync('src/locales/languages.json', 'utf8'))
 const codes = Object.keys(languages)
+for (const [id, translations] of Object.entries(guides)) {
+  for (const code of Object.keys(translations))
+    assert.ok(codes.includes(code), id + ' unknown locale ' + code)
+}
 const prefix = (c) => (c === 'en' ? '' : c + '/')
 const root = new URL(read('robots.txt').match(/Sitemap: (.*)sitemap.xml/)[1])
 const locations = (file) => {
@@ -51,7 +57,7 @@ for (const code of codes) {
     const key = index + path
     assert.ok(urls.has(root.href + key), key)
     const file = key + 'index.html'
-    if (!path || existsSync(output + '/' + file)) check(key, read(file), path)
+    if (!path || existsSync(output + '/' + file)) check(key, read(file), path, code)
     else {
       assert.match(key, eventRoute)
       const shard = packPath(key)
@@ -70,7 +76,7 @@ for (const code of codes) {
   for (const [shard, group] of groups) {
     const pack = JSON.parse(gunzipSync(readFileSync(output + '/' + shard)))
     assert.equal(Object.keys(pack.pages).length, group.length)
-    for (const [key, path] of group) check(key, unpack(pack, key), path)
+    for (const [key, path] of group) check(key, unpack(pack, key), path, code)
   }
 }
 for (const link of allLinks) {
@@ -78,7 +84,7 @@ for (const link of allLinks) {
   if (eventRoute.test(local)) assert.ok(paths.has(local.replace(/^[a-z]{2}\//, '')), link)
   else assert.ok(existsSync(output + '/' + local), link)
 }
-function check(key, page, path) {
+function check(key, page, path, language) {
   count++
   const url = { href: root.href + key }
   const file = key + 'index.html'
@@ -91,16 +97,23 @@ function check(key, page, path) {
   assert.equal(structured['@graph'][0].url, url.href)
   assert.equal(page.match(/<h1>/g)?.length, 1)
   if (file === 'index.html') {
-    assert.match(page, /<title>Country History [^<]+ \| ChronoAtlas<\/title>/)
+    assert.match(page, /<title>Country History [^<]+ \| Chronomap<\/title>/)
     assert.match(page, /<h1>Country History [^<]+<\/h1>/)
-    assert.match(page, /<meta name="description" content="Explore country history /)
+    assert.match(
+      page,
+      /<meta name="description" content="Interactive map · Chronomap — Explore country history /,
+    )
     assert.match(page, /property="og:title" content="Country History /)
     const website = structured['@graph'].find((item) => item['@type'] === 'WebSite')
     assert.equal(website.name, 'Country History')
     assert.equal(website.alternateName, 'ChronoAtlas')
     assert.equal(website.url, url.href)
   }
+  const feature = mapCopy[language][0] + ' · Chronomap'
+  assert.ok(page.includes('href="#atlas">' + feature), key)
+  assert.ok(structured['@graph'][0].description.includes(feature), key)
   if (!path) {
+    assert.ok(page.includes(' | Chronomap</title>'), key)
     assert.equal(structured['@graph'][1].mainEntity.length, 9)
     assert.match(
       structured['@graph'][1].mainEntity.at(-1).acceptedAnswer.text,
@@ -117,6 +130,23 @@ function check(key, page, path) {
   if (path) {
     assert.ok(page.includes('data-battle="' + paths.get(path) + '"'), key)
     const record = structured['@graph'][0]
+    assert.ok(page.includes(' | ' + feature + '</title>'), key)
+    const guide = guides[paths.get(path)]?.[language]
+    if (guide) {
+      assert.equal(record.headline, guide.title)
+      assert.deepEqual(
+        record.articleSection,
+        guide.sections.map(([heading]) => heading),
+      )
+      for (const [heading, body] of guide.sections) {
+        const escape = (text) =>
+          text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;')
+        assert.ok(
+          heading && body && page.includes('<h2>' + escape(heading) + '</h2><p>' + escape(body) + '</p>'),
+          key,
+        )
+      }
+    }
     assert.equal(record['@type'], 'Article')
     assert.ok(record.description && record.citation.length, key)
     assert.ok(
