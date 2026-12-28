@@ -309,8 +309,29 @@ try {
   const pc = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' })
   pc.on('request', checkDataRequest)
   pc.on('pageerror', (e) => errors.push(String(e)))
-  await pc.goto(root)
-  await pc.waitForSelector('#atlas.ready', { timeout: 25000 })
+  const startup = []
+  const record = (request) => startup.push(new URL(request.url()).pathname)
+  pc.on('request', record)
+  // The desktop globe must work even if the optional high-resolution map stalls.
+  const terrain = Promise.withResolvers()
+  await pc.route(
+    '**/maps/world.webp',
+    async (route) => {
+      await terrain.promise
+      await route.continue()
+    },
+    { times: 1 },
+  )
+  try {
+    await pc.goto(root, { waitUntil: 'domcontentloaded' })
+    await pc.waitForSelector('#atlas.ready', { timeout: 25000 })
+    assert.equal(startup.filter((path) => path.endsWith('/maps/world-small.webp')).length, 1)
+    assert.equal(startup.filter((path) => /\/borders\/\d+\.bin$/.test(path)).length, 1)
+    assert.ok(!startup.some((path) => path.includes('/data/details/')))
+  } finally {
+    pc.off('request', record)
+    terrain.resolve()
+  }
   const clickPc = (s) => pc.locator(s).click()
   const coordinate = () => pc.locator('#coordinates').textContent()
   const pos = await coordinate()

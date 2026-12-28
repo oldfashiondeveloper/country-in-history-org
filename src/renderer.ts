@@ -132,8 +132,7 @@ export async function renderer(target: HTMLCanvasElement) {
   const gl = target.getContext('webgl2', { alpha: true, premultipliedAlpha: false, antialias: false })
   const maxTexture = gl?.getParameter(gl.MAX_TEXTURE_SIZE) ?? 2048
   const texWidth = Math.min(4096, maxTexture)
-  const key = maxTexture < 6144 || innerWidth < 560 ? 'world-small' : 'world'
-  const data = await download('maps/' + key + '.webp')
+  const data = await download('maps/world-small.webp')
   const image = await createImageBitmap(new Blob([data], { type: 'image/webp' }))
   const map = canvas(texWidth, texWidth / 2)
   const ctx = map.getContext('2d')!
@@ -142,6 +141,22 @@ export async function renderer(target: HTMLCanvasElement) {
   image.close()
   return {
     accelerated: !!gl,
+    async upgradeTerrain() {
+      if (!gl || maxTexture < 6144 || innerWidth < 560) return false
+      const response = await fetch(import.meta.env.BASE_URL + 'maps/world.webp', { priority: 'low' })
+      if (!response.ok) return false
+      const terrain = await createImageBitmap(await response.blob())
+      try {
+        gl.activeTexture(gl.TEXTURE0)
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, terrain)
+        gl.generateMipmap(gl.TEXTURE_2D)
+      } finally {
+        // Border updates always write to texture unit 1.
+        gl.activeTexture(gl.TEXTURE1)
+        terrain.close()
+      }
+      return true
+    },
     update(rows: Border[]) {
       ctx.setTransform(scale, 0, 0, -scale, texWidth / 2, texWidth / 4)
       ctx.clearRect(-180, -90, 360, 180)

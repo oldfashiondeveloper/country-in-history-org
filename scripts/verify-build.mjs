@@ -1,12 +1,31 @@
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
+import { pathToFileURL } from 'node:url'
 import { parseEnv } from 'node:util'
 
-const read = (path) => readFileSync('dist/' + path, 'utf8')
+const workerDir = '.cloudflare/output/v1/workers/default'
+const output = workerDir + '/assets'
+// A static-only deployment can contain every shard but return 404 for its URLs.
+const config = JSON.parse(readFileSync(workerDir + '/worker.config.json', 'utf8'))
+assert.equal(config.env?.ASSETS?.type, 'assets')
+assert.ok(config.manifest?.mainModule, 'Missing Worker entrypoint')
+const { default: worker } = await import(
+  pathToFileURL(workerDir + '/bundle/' + config.manifest.mainModule).href
+)
+const env = {
+  ASSETS: {
+    async fetch(url) {
+      const path = new URL(url).pathname
+      assert.match(path, /^\/prerender\/[a-z]{2}\/\d+\.bin$/)
+      return new Response(readFileSync(output + path))
+    },
+  },
+}
+const read = (path) => readFileSync(output + '/' + path, 'utf8')
 import { packPath, unpack, eventRoute } from './page-pack.mjs'
 import { eventPath } from '../src/event-url.ts'
-const events = JSON.parse(gunzipSync(readFileSync('dist/data/battles/events.bin')))
+const events = JSON.parse(gunzipSync(readFileSync(output + '/data/battles/events.bin')))
 const languages = JSON.parse(readFileSync('src/locales/languages.json', 'utf8'))
 const codes = Object.keys(languages)
 const prefix = (c) => (c === 'en' ? '' : c + '/')
@@ -32,7 +51,7 @@ for (const code of codes) {
     const key = index + path
     assert.ok(urls.has(root.href + key), key)
     const file = key + 'index.html'
-    if (!path || existsSync('dist/' + file)) check(key, read(file), path)
+    if (!path || existsSync(output + '/' + file)) check(key, read(file), path)
     else {
       assert.match(key, eventRoute)
       const shard = packPath(key)
@@ -40,8 +59,16 @@ for (const code of codes) {
       groups.get(shard).push([key, path])
     }
   }
+  // Exercise both route families through the built Worker in every language.
+  for (const family of ['events/', 'battles/']) {
+    const key = [...groups.values()].flat().find(([, path]) => path.startsWith(family))?.[0]
+    assert.ok(key, family)
+    const response = await worker.fetch(new Request(new URL('/' + key, root)), env)
+    assert.equal(response.status, 200, key)
+    assert.ok((await response.text()).includes('rel="canonical" href="' + root.href + key + '"'), key)
+  }
   for (const [shard, group] of groups) {
-    const pack = JSON.parse(gunzipSync(readFileSync('dist/' + shard)))
+    const pack = JSON.parse(gunzipSync(readFileSync(output + '/' + shard)))
     assert.equal(Object.keys(pack.pages).length, group.length)
     for (const [key, path] of group) check(key, unpack(pack, key), path)
   }
@@ -49,7 +76,7 @@ for (const code of codes) {
 for (const link of allLinks) {
   const local = new URL(link, root).pathname.slice(root.pathname.length)
   if (eventRoute.test(local)) assert.ok(paths.has(local.replace(/^[a-z]{2}\//, '')), link)
-  else assert.ok(existsSync('dist/' + local), link)
+  else assert.ok(existsSync(output + '/' + local), link)
 }
 function check(key, page, path) {
   count++
@@ -104,32 +131,34 @@ function check(key, page, path) {
   for (const link of page.matchAll(/(?:href|src)="(\/[^"]+)"/g)) allLinks.add(link[1])
 }
 assert.deepEqual(
-  gunzipSync(readFileSync('dist/data/battles/events.bin')),
+  gunzipSync(readFileSync(output + '/data/battles/events.bin')),
   readFileSync('public/data/battles/index.json'),
 )
 // A populated title file is only useful if the runtime will actually use it.
 for (const code of Object.keys(languages)) {
   const titles = JSON.parse(readFileSync('public/data/labels/' + code + '.json', 'utf8'))
-  const { names } = JSON.parse(gunzipSync(readFileSync('dist/data/locale/' + code + '.bin')))
+  const { names } = JSON.parse(gunzipSync(readFileSync(output + '/data/locale/' + code + '.bin')))
   for (const event of events) {
     const text = (code === 'zh' && event.zh) || names[event.id] || event.name
     assert.equal(text, titles[event.id], 'Incorrect bundled title for ' + code + ' ' + event.id)
   }
 }
 console.log('Verified all event names in', Object.keys(languages).length, 'production locales.')
-const revisions = readdirSync('dist/releases')
+const revisions = readdirSync(output + '/releases')
 assert.equal(revisions.length, 1)
 assert.match(revisions[0], /^[0-9a-f]{16}$/)
-for (const name of readdirSync('dist/data', { recursive: true }).filter((name) => name.endsWith('.bin'))) {
-  const versioned = 'dist/releases/' + revisions[0] + '/data/' + name
-  assert.ok(readFileSync(versioned).equals(readFileSync('dist/data/' + name)), versioned)
+for (const name of readdirSync(output + '/data', { recursive: true }).filter((name) =>
+  name.endsWith('.bin'),
+)) {
+  const versioned = output + '/releases/' + revisions[0] + '/data/' + name
+  assert.ok(readFileSync(versioned).equals(readFileSync(output + '/data/' + name)), versioned)
 }
 const secrets = existsSync('.env')
   ? Object.entries(parseEnv(readFileSync('.env', 'utf8')))
       .filter(([k, v]) => k.startsWith('CLOUDFLARE_') && v.length > 7)
       .map(([, v]) => v)
   : []
-for (const file of readdirSync('dist', { recursive: true, withFileTypes: true })) {
+for (const file of readdirSync(output, { recursive: true, withFileTypes: true })) {
   if (!file.isFile()) continue
   assert.ok(!file.name.startsWith('.'))
   const buffer = readFileSync(file.parentPath + '/' + file.name)

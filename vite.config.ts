@@ -1,3 +1,4 @@
+import { cloudflare } from '@cloudflare/vite-plugin'
 import { eventPath, aliases } from './src/event-url.ts'
 import { coord } from './src/model.ts'
 import { detailRows, type Details } from './src/event-details.ts'
@@ -23,7 +24,13 @@ interface Translation {
   summaries: Record<string, string>
 }
 const translations = new Map<Language, Translation>()
-const borderIndex: { name: string; from: number }[] = load('public/data/borders/index.json')
+const borderIndex: { name: string; from: number; to: number; chunk: number }[] = load(
+  'public/data/borders/index.json',
+)
+const defaultYear = 1942
+const defaultChunk = Math.max(
+  ...borderIndex.filter((b) => b.from <= defaultYear && defaultYear <= b.to).map((b) => b.chunk),
+)
 const polityCount = new Set(borderIndex.map((row) => row.name)).size
 const snapshotCount = new Set(borderIndex.map((row) => row.from)).size
 const regionalAliases = Object.fromEntries(
@@ -56,7 +63,7 @@ const series = related(battles)
 const sites = nearby(battles)
 const labels = mapLabels(battles)
 
-export default defineConfig(async ({ mode }): Promise<import('vite').UserConfig> => {
+export default defineConfig(async ({ mode, command }): Promise<import('vite').UserConfig> => {
   const mapped = await labels
   const env = loadEnv(mode, process.cwd(), 'SITE_')
   const site = new URL((env.SITE_URL || 'https://countryhistory.org').replace(/\/+$/, '') + '/')
@@ -105,8 +112,9 @@ export default defineConfig(async ({ mode }): Promise<import('vite').UserConfig>
     const records = Object.fromEntries(
       Object.entries(highlights).map(([id, h]) => [id, { summary: summary(code, id), url: h.url }]),
     )
+    files['data/details/' + code + '.bin'] = gzipSync(JSON.stringify(details), { level: 9 })
     files['data/locale/' + code + '.bin'] = gzipSync(
-      JSON.stringify({ names: dictionaries.get(code), highlights: records, details }),
+      JSON.stringify({ names: dictionaries.get(code), highlights: records }),
       { level: 9 },
     )
   }
@@ -270,6 +278,10 @@ export default defineConfig(async ({ mode }): Promise<import('vite').UserConfig>
             ],
           }
           const meta = `<title>${title}</title><meta name="description" content="${escape(desc)}">
+      <link rel="preload" as="fetch" crossorigin href="${base}maps/world-small.webp">
+      <link rel="preload" as="fetch" crossorigin href="${base}${dataPrefix}data/borders/index.bin">
+      <link rel="preload" as="fetch" crossorigin href="${base}${dataPrefix}data/locale/${code}.bin">
+      <link rel="preload" as="fetch" crossorigin href="${base}${dataPrefix}data/battles/events.bin">
       <link rel="canonical" href="${url}">${alternates(suffix)}
       ${packed ? '' : dictScript}
       <meta property="og:site_name" content="Country History"><meta property="og:type" content="${entry ? 'article' : 'website'}"><meta property="og:url" content="${url}">
@@ -364,17 +376,20 @@ export default defineConfig(async ({ mode }): Promise<import('vite').UserConfig>
     base,
     define: {
       __REGIONAL_ALIASES__: JSON.stringify(regionalAliases),
+      __DEFAULT_YEAR__: defaultYear,
+      __DEFAULT_CHUNK__: defaultChunk,
       __DATA_PREFIX__: JSON.stringify(dataPrefix),
       __ASSET_BYTES__: JSON.stringify({
-        'maps/world.webp': statSync('public/maps/world.webp').size,
         'maps/world-small.webp': statSync('public/maps/world-small.webp').size,
         ...Object.fromEntries(binaries.map(([path, bytes]) => [path, bytes.length])),
       }),
     },
-    build: { target: 'es2022', rolldownOptions: { input: ['index.html'] } },
+    build: { target: 'es2022', outDir: '.cloudflare/output/v1/workers/default/assets' },
     plugins: [
+      command === 'build' && cloudflare(),
       {
         name: 'atlas-static',
+        applyToEnvironment: (environment) => environment.name === 'client',
         configurePreviewServer(server) {
           server.middlewares.use((req, res, next) => {
             const key = req.url?.split('?')[0].slice(base.length) || ''

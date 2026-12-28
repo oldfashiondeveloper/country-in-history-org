@@ -9,7 +9,7 @@ import changes from './changes.json'
 import topics from './locales/search.json'
 import { geoContains } from 'd3-geo'
 import { gunzipSync, strFromU8 } from 'fflate'
-import { loadBorderIndex, loadBorders, prefetchNextBorders } from '../scripts/borders-loader'
+import { loadBorderIndex, loadBorders, loadPack, prefetchNextBorders } from '../scripts/borders-loader'
 import {
   active,
   serial,
@@ -64,7 +64,10 @@ const tip = $('tooltip')
 const params = new URLSearchParams(location.search)
 const inputYear = params.get('year')
 const parsed = astronomical && inputYear?.trim() ? calendar(Number(inputYear)) : Number(inputYear)
-let year = Number.isInteger(parsed) && parsed >= first && parsed <= last && parsed !== 0 ? parsed : 1942
+declare const __DEFAULT_YEAR__: number
+declare const __DEFAULT_CHUNK__: number
+let year =
+  Number.isInteger(parsed) && parsed >= first && parsed <= last && parsed !== 0 ? parsed : __DEFAULT_YEAR__
 let index: BorderEntry[] = [],
   borders: Border[] = [],
   battles: Battle[] = [],
@@ -99,6 +102,19 @@ const valid = (n: number) => n !== 0 && n >= first && n <= last
 const getJson = async (path: string) => {
   const bytes = await download('data/' + path)
   return JSON.parse(strFromU8(path.endsWith('.bin') ? gunzipSync(bytes) : bytes))
+}
+let detailsRequest: Promise<void> | undefined
+function loadDetails() {
+  detailsRequest ??= getJson('details/' + lang + '.bin')
+    .then((rows) => {
+      details = rows
+      searchFields.clear()
+    })
+    .catch(() => {
+      // A later search or selection can retry without blocking the globe.
+      detailsRequest = undefined
+    })
+  return detailsRequest
 }
 function showError(err: unknown) {
   console.error(err)
@@ -445,6 +461,10 @@ function list(kind: 'search' | 'countries' | 'battles', subset = events, place =
     results.scrollTop = 0
     render()
   }
+  if (kind !== 'countries')
+    void loadDetails().then(() => {
+      if (input.isConnected && input.value) find()
+    })
   input.oninput = find
   input.onkeydown = (e) => {
     if (e.key === 'Enter' && !e.isComposing) {
@@ -552,13 +572,7 @@ function describe(item: Battle | Border) {
         : '')
   panel.innerHTML = `<div class="panel-top">${i(event ? eventIcon(item) : 'Flag', 16)} ${event ? t[item.kind || 'battle'] : isDispute(item) ? t.disputed : isClaim(item) ? t.claim : item.region ? t[item.region] : t.flag} ${btn('dismiss-panel', 'X', t.close)}</div>
     <h2>${esc(nameOf(item))}</h2>${event && warName(item) ? '<div class="war">' + esc(warName(item)) + '</div>' : ''}
-    <dl>${content}${
-      event
-        ? detailRows(details[item.id], t)
-            .map(([key, value]) => detail(key, value))
-            .join('')
-        : ''
-    }${event && aliases(item, lang) ? detail(t.alias, aliases(item, lang)) : ''}</dl>
+    <dl>${content}${event ? '<div id="event-details"></div>' : ''}${event && aliases(item, lang) ? detail(t.alias, aliases(item, lang)) : ''}</dl>
     <div class="related" id="related">${regional.length ? `<button id="regional" type="button">${t.battles} · ${yearText(year)} (${regional.length}) ${i('ChevronRight', 15)}</button>` : ''}</div>
     ${linked.size ? `<div class="related"><button id="changes" type="button">${t.changes} (${linked.size}) ${i('ChevronRight', 15)}</button></div>` : ''}
     ${northeast ? '<p>' + t.northeast + '</p>' : ''}
@@ -575,6 +589,15 @@ function describe(item: Battle | Border) {
     ${highlight ? link(highlight.url, t.source) : ''}
     ${article && (!highlight || decodeURI(article) !== decodeURI(highlight.url)) ? link(article, t.articles) : ''}
     ${qid ? link('https://www.wikidata.org/wiki/' + encodeURIComponent(qid), t.ref) : ''}</div>`
+  if (event) {
+    const target = $('event-details')
+    void loadDetails().then(() => {
+      if (!target.isConnected) return
+      target.outerHTML = detailRows(details[item.id], t)
+        .map(([key, value]) => detail(key, value))
+        .join('')
+    })
+  }
   if (linked.size && !event)
     $('changes').onclick = () =>
       list(
@@ -742,6 +765,11 @@ function bind() {
   })
 }
 async function init() {
+  const eventId = params.get('event') || params.get('battle') || atlas.dataset.battle
+  if (year === __DEFAULT_YEAR__ && (params.has('year') || (!eventId && !params.has('polity')))) {
+    // loadBorders shares this promise and retries failed speculative reads.
+    void loadPack(__DEFAULT_CHUNK__, download).catch(() => {})
+  }
   const result = await Promise.all([
     loadBorderIndex(download),
     getJson('locale/' + lang + '.bin'),
@@ -763,17 +791,19 @@ async function init() {
   index = result[0]
   setNames(result[1].names)
   battles = (result[2] as Battle[]).sort(byRank)
-  details = result[1].details
   highlights = result[1].highlights
   claims = result[3]
   globe = result[4]
   const entry =
-    battles.find((e) => e.id === (params.get('event') || params.get('battle') || atlas.dataset.battle)) ??
+    battles.find((e) => e.id === eventId) ??
     [...claims, ...index].find((b) => String(b.id) === params.get('polity'))
   if (entry && !params.has('year')) year = 'year' in entry ? entry.year : entry.from
   if (!(await setYear(year, true))) return
   bind()
   atlas.classList.add('ready')
   if (entry) void focus(entry)
+  requestAnimationFrame(() => {
+    void globe.upgradeTerrain().catch(() => {})
+  })
 }
 void init().catch(showError)

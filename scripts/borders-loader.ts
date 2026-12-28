@@ -56,7 +56,7 @@ export function loadBorderIndex(download?: Download): Promise<BorderEntry[]> {
   return index
 }
 
-function loadPack(chunk: number, download?: Download): Promise<Pack> {
+export function loadPack(chunk: number, download?: Download): Promise<Pack> {
   let result = cache.get(chunk)
   if (!result) {
     result = read<Pack>(chunk, download).catch((error) => {
