@@ -1,6 +1,4 @@
 import { cloudflare } from '@cloudflare/vite-plugin'
-import { mapCopy } from './src/map-copy.ts'
-import { guides, connections, references } from './scripts/battle-guides.ts'
 import { eventPath, aliases } from './src/event-url.ts'
 import { coord } from './src/model.ts'
 import { detailRows, type Details } from './src/event-details.ts'
@@ -61,16 +59,6 @@ const slug = eventPath
 const paths = new Map(battles.map((b) => [slug(b), b]))
 if (paths.size !== battles.length) throw Error('Collision in event URLs')
 const positions = new Map(battles.map((b, i) => [b.id, i]))
-for (const id of [...Object.keys(guides), ...Object.keys(references), ...connections.flat()]) {
-  if (!positions.has(id)) throw Error('Unknown battle guide reference ' + id)
-}
-const comparisons = new Map<string, Battle[]>()
-for (const ids of connections) {
-  for (const id of ids) {
-    const others = ids.filter((other) => other !== id).map((other) => battles[positions.get(other)!])
-    comparisons.set(id, [...new Set([...(comparisons.get(id) || []), ...others])])
-  }
-}
 const series = related(battles)
 const sites = nearby(battles)
 const labels = mapLabels(battles)
@@ -144,9 +132,6 @@ export default defineConfig(async ({ mode, command }): Promise<import('vite').Us
 
   const renderers = new Map(
     locales.map((code) => {
-      const [mapLabel, , compare] = mapCopy[code]
-      const feature = mapLabel + ' · Chronomap'
-      const sentences = new Intl.Segmenter(code, { granularity: 'sentence' })
       const zh = code === 'zh'
       const locale = tag(code)
       const home = base + prefix(code)
@@ -187,10 +172,7 @@ export default defineConfig(async ({ mode, command }): Promise<import('vite').Us
             ? date(entry.year) + (entry.end && entry.end !== entry.year ? ' – ' + date(entry.end) : '')
             : ''
           const heading = entry ? [name(entry), caution, years].filter(Boolean).join(' · ') : copy.heading
-          const guide = entry && guides[entry.id]?.[code]
-          const subject = guide?.title || heading
-          const title = escape(entry ? subject + ' | ' + feature : copy.title)
-
+          const title = escape(entry ? heading + ' | Country History' : copy.title)
           const war =
             entry && entry.war && !entry.war.startsWith('Template:') && entry.war !== entry.name
               ? (zh && entry.warZh) || dictionary[entry.war] || entry.war
@@ -215,7 +197,7 @@ export default defineConfig(async ({ mode, command }): Promise<import('vite').Us
                   .replace('{name}', () => name(entry))
                   .replace('{place}', () => label)
               : ''
-          const summaryText = entry
+          const desc = entry
             ? overview ||
               [
                 heading,
@@ -230,15 +212,10 @@ export default defineConfig(async ({ mode, command }): Promise<import('vite').Us
                 .filter(Boolean)
                 .join(' · ')
             : copy.desc
-          const lead = guide
-            ? sentences.segment(guide.sections[0][1]).containing(0)!.segment.trim()
-            : summaryText
-          const desc = guide ? lead + ' ' + feature : feature + ' — ' + lead
           const sources = entry
             ? [
                 ...new Set(
                   [
-                    ...(references[entry.id] || []),
                     highlights[entry.id]?.url,
                     entry.source,
                     zh && entry.wikiZh && 'https://zh.wikipedia.org/wiki/' + encodeURIComponent(entry.wikiZh),
@@ -255,8 +232,7 @@ export default defineConfig(async ({ mode, command }): Promise<import('vite').Us
               entry
                 ? {
                     '@type': 'Article',
-                    headline: subject,
-                    articleSection: guide?.sections.map(([label]) => label),
+                    headline: heading,
                     description: desc,
                     inLanguage: locale,
                     url,
@@ -322,11 +298,8 @@ export default defineConfig(async ({ mode, command }): Promise<import('vite').Us
               !narrative && label && t.mapLabel + ' (' + date(entry.year) + ') · ' + label,
               alias && t.alias + ' · ' + alias,
             ]
-            const linked = comparisons.get(entry.id) || []
-            const group = (series.get(entry.id) || []).filter((e) => !linked.includes(e))
-            const close = sites
-              .get(entry.id)!
-              .filter((p) => !group.includes(p.event) && !linked.includes(p.event))
+            const group = series.get(entry.id) || []
+            const close = sites.get(entry.id)!.filter((p) => !group.includes(p.event))
             const note =
               entry.uncertain && entry.end
                 ? t.estimateNote
@@ -334,9 +307,6 @@ export default defineConfig(async ({ mode, command }): Promise<import('vite').Us
                   ? t.warNote
                   : ''
             context =
-              '<p><a href="#atlas">' +
-              escape(feature) +
-              ' ↑</a></p>' +
               (overview || narrative ? '<p>' + escape(overview || narrative || '') + '</p>' : '') +
               '<p>' +
               facts
@@ -344,9 +314,6 @@ export default defineConfig(async ({ mode, command }): Promise<import('vite').Us
                 .map(escape)
                 .join('<br>') +
               '</p>' +
-              (guide?.sections
-                .map(([label, text]) => '<h2>' + escape(label) + '</h2><p>' + escape(text) + '</p>')
-                .join('') || '') +
               (note ? '<p>' + escape(note) + '</p>' : '') +
               '<p>' +
               sources
@@ -356,7 +323,6 @@ export default defineConfig(async ({ mode, command }): Promise<import('vite').Us
                 )
                 .join(' · ') +
               ` · <a href="${home}">${copy.heading}</a></p>` +
-              (linked.length ? '<nav><h2>' + compare + '</h2><div>' + links(linked) + '</div></nav>' : '') +
               (group.length
                 ? '<nav><h2>' + escape(war || t.battles) + '</h2><div>' + links(group) + '</div></nav>'
                 : '') +
@@ -376,10 +342,8 @@ export default defineConfig(async ({ mode, command }): Promise<import('vite').Us
               '</div></nav>'
           } else {
             context =
-              '<p><a href="#atlas">' +
-              escape(feature) +
-              ' ↑</a></p><p>' +
-              escape(copy.desc) +
+              '<p>' +
+              escape(desc) +
               '</p><nav><h2>' +
               copy.explore +
               '</h2><div>' +
