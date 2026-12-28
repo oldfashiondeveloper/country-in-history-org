@@ -540,6 +540,9 @@ export async function createGlobe(
   resize()
   engine.update([])
   return {
+    async upgradeTerrain() {
+      if (await engine.upgradeTerrain()) invalidate()
+    },
     fly,
     home: () => fly(home, 1),
     zoom: (dir: number) => fly(v, zoom * (dir > 0 ? 1.45 : 1 / 1.45)),

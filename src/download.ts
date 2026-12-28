@@ -7,11 +7,11 @@ const fractions = new Map<string, number>()
 let previous = 0
 
 function update(path: string, loaded: number, complete: boolean) {
+  if (previous === 100) return
   const bar = document.querySelector<HTMLProgressElement>('#download')
   if (!bar || !bar.isConnected) return
   const size = sizes[path]
   fractions.set(path, complete ? 1 : size ? Math.min(0.999, loaded / size) : 0)
-  // Five resources start in parallel. Only then is the first year's geometry known.
   const initial = [...fractions.keys()].filter((p) => !/^data\/borders\/\d/.test(p))
   if (initial.length !== 5) return
   const total = initial.reduce((n, p) => n + sizes[p], 0)
