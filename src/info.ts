@@ -1,7 +1,7 @@
 // Locale content is pre-rendered for crawlers and remains available without JavaScript.
 const links = {
   regional:
-    'https://github.com/oldfashiondeveloper/countries-in-history/blob/main/docs/borders.md#regional-sources',
+    'https://github.com/oldfashiondeveloper/country-in-history-org/blob/main/docs/borders.md#regional-sources',
   atlas: 'https://chronoatlas.nl/',
   newberry: 'https://publications.newberry.org/ahcb/downloads/united_states.html',
   canada: 'https://www.canada.ca/en/canadian-heritage/services/historical-boundaries-canada.html',
@@ -10,7 +10,7 @@ const links = {
   alexander: 'https://www.iranicaonline.org/articles/alexander-the-great/',
   rome: 'https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Caesar/Gallic_War/home.html',
   islam: 'https://www.iranicaonline.org/articles/arab-ii/',
-  repo: 'https://github.com/oldfashiondeveloper/countries-in-history',
+  repo: 'https://github.com/oldfashiondeveloper/country-in-history-org',
   terms: '/license.txt',
   dependencies: '/third-party-licenses.txt',
   geacron: 'https://geacron.com/home-en/',
@@ -72,7 +72,7 @@ export function translate(
     qlever,
     sky,
     land,
-    repo: a('repo', 'oldfashiondeveloper/countries-in-history'),
+    repo: a('repo', 'oldfashiondeveloper/country-in-history-org'),
     terms: a('terms', 'MIT-NO-Claude (MITNC-1.0)'),
     dependencies: a('dependencies', info.dependencies),
   }

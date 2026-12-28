@@ -176,7 +176,15 @@
     "administrator": "Administrasi",
     "disputeNote": "Arsiran menunjukkan klaim yang tumpang tindih. Peta dasar dan urutan pihak tidak menyatakan sikap atas kedaulatan. Administrasi dapat berbeda di dalam kawasan.",
     "birth": "Kelahiran tokoh",
-    "birthTitle": "Kelahiran {name}"
+    "birthTitle": "Kelahiran {name}",
+    "mapLabel": "Nama pada peta masa itu",
+    "alias": "Nama lain",
+    "nearby": "Peristiwa di sekitar",
+    "eventDate": "Tanggal",
+    "eventStart": "Mulai",
+    "eventEnd": "Selesai",
+    "sites": "Lokasi tercatat",
+    "participants": "Sebagian pihak yang terlibat"
   },
   "info": {
     "title": "Sejarah negara di peta interaktif | ChronoAtlas",
@@ -290,6 +298,9 @@
     "Q130861": "Pada Juli 1943, pasukan Jerman menyerang tonjolan garis depan Kursk dari utara dan selatan. Tentara Soviet menahan serangan lalu merebut kembali Oryol dan Kharkiv dalam serangan balasan.",
     "Q171416": "Pada 21 Oktober 1805, armada Inggris pimpinan Nelson mengalahkan armada gabungan Prancis dan Spanyol di lepas pantai barat daya Spanyol. Nelson meninggal akibat luka yang dideritanya dalam pertempuran.",
     "Q134114": "Pada 2 Desember 1805, Napoleon mengalahkan pasukan Rusia dan Austria di wilayah Ceko sekarang dengan merebut Dataran Tinggi Pratzen dan membelah barisan lawan. Austria segera berdamai dengan Prancis.",
-    "Q42937": "Epos Yunani mengisahkan pengepungan Troya selama sepuluh tahun. Peta ini memakai penanggalan tradisional 1194–1184 SM. Penggalian di Hisarlık mengungkap lapisan permukiman dan kehancuran, tetapi belum memastikan tanggal atau jalannya pengepungan dalam epos."
-  }
+    "Q42937": "Epos Yunani mengisahkan pengepungan Troya selama sepuluh tahun. Peta ini memakai penanggalan tradisional 1194–1184 SM. Penggalian di Hisarlık mengungkap lapisan permukiman dan kehancuran, tetapi belum memastikan tanggal atau jalannya pengepungan dalam epos.",
+    "Q233414": "Pada 5 November 1556, pasukan Mughal pimpinan Akbar mengalahkan Hemu di Panipat. Hemu sebelumnya merebut Delhi. Ketika anak panah mengenai matanya, pasukannya tercerai-berai.",
+    "Q1259218": "Pada 14 Januari 1761, Ahmad Shah Durrani dan sekutunya mengalahkan pasukan Maratha di Panipat setelah memutus jalur pasokan mereka di utara Delhi."
+  },
+  "mapContext": "Pada peta tahun {year}, penanda untuk “{name}” berada di wilayah yang diberi nama “{place}”."
 }

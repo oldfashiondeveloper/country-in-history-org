@@ -176,7 +176,15 @@
     "administrator": "Administración",
     "disputeNote": "El rayado indica reclamaciones superpuestas. El mapa y el orden de las partes no implican un juicio sobre la soberanía. La administración puede variar según la zona.",
     "birth": "Nacimientos destacados",
-    "birthTitle": "Nacimiento de {name}"
+    "birthTitle": "Nacimiento de {name}",
+    "mapLabel": "Nombre en el mapa de la época",
+    "alias": "Otro nombre",
+    "nearby": "Sucesos cercanos",
+    "eventDate": "Fecha",
+    "eventStart": "Inicio",
+    "eventEnd": "Fin",
+    "sites": "Lugares registrados",
+    "participants": "Participantes (lista parcial)"
   },
   "info": {
     "title": "Historia de los países en un mapa interactivo | ChronoAtlas",
@@ -290,6 +298,9 @@
     "Q130861": "En julio de 1943, las tropas alemanas atacaron el saliente de Kursk desde el norte y el sur. Los soviéticos frenaron la ofensiva y recuperaron Oriol y Járkov en los contraataques.",
     "Q171416": "El 21 de octubre de 1805, la flota británica de Nelson derrotó a la flota franco-española frente al suroeste de España. Nelson murió a causa de una herida sufrida en combate.",
     "Q134114": "El 2 de diciembre de 1805, Napoleón derrotó a las fuerzas rusas y austriacas en la actual Chequia tras tomar las alturas de Pratzen y dividir las líneas aliadas. Austria firmó pronto la paz con Francia.",
-    "Q42937": "La épica griega relata un asedio de diez años a Troya. El mapa usa las fechas tradicionales de 1194 a 1184 a. C. Las excavaciones de Hisarlık revelan varias fases de ocupación y destrucción, sin confirmar la cronología ni los hechos del relato."
-  }
+    "Q42937": "La épica griega relata un asedio de diez años a Troya. El mapa usa las fechas tradicionales de 1194 a 1184 a. C. Las excavaciones de Hisarlık revelan varias fases de ocupación y destrucción, sin confirmar la cronología ni los hechos del relato.",
+    "Q233414": "El 5 de noviembre de 1556, las tropas mogolas de Akbar derrotaron a Hemu en Panipat. Hemu había tomado Delhi. Cuando una flecha lo hirió en un ojo, su ejército se dispersó.",
+    "Q1259218": "El 14 de enero de 1761, Ahmad Shah Durrani y sus aliados derrotaron a los marathas en Panipat tras cortar sus líneas de suministro al norte de Delhi."
+  },
+  "mapContext": "En el mapa de {year}, el marcador de «{name}» se encuentra en la zona identificada como «{place}»."
 }

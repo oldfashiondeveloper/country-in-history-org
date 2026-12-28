@@ -176,7 +176,15 @@
     "administrator": "Administration",
     "disputeNote": "Les hachures indiquent des revendications qui se chevauchent. Le fond de carte et l’ordre des parties ne préjugent pas de la souveraineté. L’administration peut varier selon les secteurs.",
     "birth": "Naissances célèbres",
-    "birthTitle": "Naissance de {name}"
+    "birthTitle": "Naissance de {name}",
+    "mapLabel": "Nom indiqué sur la carte de l’époque",
+    "alias": "Autre nom",
+    "nearby": "Événements à proximité",
+    "eventDate": "Date",
+    "eventStart": "Début",
+    "eventEnd": "Fin",
+    "sites": "Lieux répertoriés",
+    "participants": "Participants (liste partielle)"
   },
   "info": {
     "title": "Histoire des pays sur une carte interactive | ChronoAtlas",
@@ -290,6 +298,9 @@
     "Q130861": "En juillet 1943, les Allemands attaquent le saillant de Koursk par le nord et le sud. Les Soviétiques résistent et reprennent ensuite Orel et Kharkiv.",
     "Q171416": "Le 21 octobre 1805, la flotte britannique de Nelson bat la flotte franco-espagnole au large du sud-ouest de l’Espagne. Nelson meurt des suites d’une blessure reçue au combat.",
     "Q134114": "Le 2 décembre 1805, Napoléon bat les Russes et les Autrichiens dans l’actuelle Tchéquie. La prise du plateau de Pratzen disloque le front allié et l’Autriche demande la paix.",
-    "Q42937": "Les épopées grecques racontent un siège de Troie de dix ans. La carte reprend les dates traditionnelles de 1194 à 1184 av. J.-C. Les fouilles à Hisarlık révèlent plusieurs couches d’habitat et de destruction, sans confirmer le déroulement ni les dates du siège."
-  }
+    "Q42937": "Les épopées grecques racontent un siège de Troie de dix ans. La carte reprend les dates traditionnelles de 1194 à 1184 av. J.-C. Les fouilles à Hisarlık révèlent plusieurs couches d’habitat et de destruction, sans confirmer le déroulement ni les dates du siège.",
+    "Q233414": "Le 5 novembre 1556, les troupes mogholes d’Akbar battent Hemu à Panipat. Après avoir pris Delhi, Hemu est blessé à l’œil par une flèche en plein combat. Son armée se disperse.",
+    "Q1259218": "Le 14 janvier 1761, Ahmad Shah Durrani et ses alliés battent les Marathes à Panipat après avoir coupé leurs lignes de ravitaillement au nord de Delhi."
+  },
+  "mapContext": "Sur la carte de {year}, le repère « {name} » se situe dans la zone indiquée sous le nom de « {place} »."
 }

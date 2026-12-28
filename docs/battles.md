@@ -81,3 +81,11 @@ npm test
 ```
 
 Omit `--refresh` to reuse local TSV responses. The checked-in JSON is the snapshot for ordinary frontend builds. The supplement expects an 18,315-record base extract. Reconcile changed IDs, dates, coordinates and counts before updating the guard for a new release. The query service is continuously updated, so a fresh export can have different counts, names or positions. Review those changes and update the coverage figures after refreshing. The extractor checks IDs, bounds, BCE conversion, selected historical years, duplicate handling and the top ten entries visible in 1942 before writing.
+
+## Event detail pages
+
+The checked-in [event facts](../scripts/event-facts.json) and [entity labels](../scripts/entity-labels.json) supplement 18,761 records. Run `python3 scripts/event-facts.py --refresh` to refresh the Wikidata CC0 snapshot via QLever. Builds are offline. Reported sites (P276) can describe a wider region and can use present-day names. Participants (P710) are an incomplete list without side or outcome assignments. The Chosin record adds China from the linked editorial source. Labels fall back to English when no target-language label is available.
+
+Dates use a unique day-level Gregorian statement from 1583 onward whose year agrees with the catalog. A start or end (P580, P582) takes precedence over a point in time (P585). The atlas retains the year range when the finer date cannot be established. Automatically imported statements have not all been individually reviewed.
+
+The historical map label comes from the reconstructed polygon at the marker in the initial year. Nearby links use representative points within 150 km and may refer to different periods. The conflict timeline groups records using their shared catalog context. None of these links implies causation.

@@ -176,7 +176,15 @@
     "administrator": "Administration",
     "disputeNote": "Hatching shows overlapping claims. The base map and party order imply no judgment on sovereignty. Administration may vary within the area.",
     "birth": "Notable births",
-    "birthTitle": "Birth of {name}"
+    "birthTitle": "Birth of {name}",
+    "mapLabel": "Map label at the site",
+    "alias": "Also known as",
+    "nearby": "Nearby sites",
+    "eventDate": "Date",
+    "eventStart": "Start",
+    "eventEnd": "End",
+    "sites": "Recorded locations",
+    "participants": "Participants (partial list)"
   },
   "info": {
     "title": "Country History Map & Interactive Timeline | ChronoAtlas",
@@ -290,6 +298,9 @@
     "Q130861": "In July 1943, German troops attacked the Kursk salient from north and south. Soviet defenses absorbed the offensive. Counterattacks then recaptured Oryol and Kharkiv.",
     "Q171416": "On 21 October 1805, Nelson’s British fleet defeated a combined French and Spanish fleet off southwestern Spain. Nelson died of a wound sustained in the fighting.",
     "Q134114": "On 2 December 1805, Napoleon defeated Russian and Austrian forces in what is now Czechia. His troops took the Pratzen Heights and split the Allied line. Austria soon made peace with France.",
-    "Q42937": "Greek epic tells of a ten-year siege of Troy. The map uses the traditional dates 1194–1184 BC. Excavations at Hisarlık reveal successive settlements and destruction layers. They cannot confirm the dates or the course of the siege in the poems."
-  }
+    "Q42937": "Greek epic tells of a ten-year siege of Troy. The map uses the traditional dates 1194–1184 BC. Excavations at Hisarlık reveal successive settlements and destruction layers. They cannot confirm the dates or the course of the siege in the poems.",
+    "Q233414": "On 5 November 1556, Akbar’s Mughal forces defeated Hemu at Panipat. Hemu had taken Delhi, but an arrow wounded him in the eye during the battle and his army broke ranks.",
+    "Q1259218": "On 14 January 1761, Ahmad Shah Durrani and his allies defeated the Maratha army at Panipat after cutting its supply lines north of Delhi."
+  },
+  "mapContext": "On the {year} map, the marker for {name} falls within the area labeled “{place}”."
 }
